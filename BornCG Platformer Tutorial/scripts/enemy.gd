@@ -6,6 +6,8 @@ var speed = 2.0
 @export var turns_around_at_edges := true
 var turning := false
 
+@onready var ray_cast_3d = $RayCast3D
+
 func _physics_process(delta: float) -> void:
 	
 	velocity.x = speed * direction.x
@@ -20,7 +22,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_wall() and not turning:
 		turn_around()
 	
-	if not $RayCast3D.is_colliding() and is_on_floor() and not turning:
+	if not ray_cast_3d.is_colliding() and is_on_floor() and not turning:
 		turn_around()
 	
 
