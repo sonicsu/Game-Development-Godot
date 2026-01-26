@@ -1,5 +1,10 @@
 extends CharacterBody3D
 
+@onready var animation_player = $AnimationPlayer
+@onready var camera_controller = $Camera_Controller
+@onready var armature = $Armature
+@onready var ray_cast_3d = $RayCast3D
+
 const SPEED = 7
 const JUMP_VELOCITY = 12
 
@@ -13,17 +18,17 @@ func _physics_process(delta: float) -> void:
 	
 	# Play Robot Animations:
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		$AnimationPlayer.play("jump")
+		animation_player.play("jump")
 	elif is_on_floor() and input_dir != Vector2.ZERO:
-		$AnimationPlayer.play("run")
+		animation_player.play("run")
 	elif is_on_floor() and input_dir == Vector2.ZERO:
-		$AnimationPlayer.play("idle")
+		animation_player.play("idle")
 	
 	# Rotate the camera left and right
 	if Input.is_action_just_pressed("cam_left"):
-		$Camera_Controller.rotate_y(deg_to_rad(-30))
+		camera_controller.rotate_y(deg_to_rad(-30))
 	if Input.is_action_just_pressed("cam_right"):
-		$Camera_Controller.rotate_y(deg_to_rad(30))
+		camera_controller.rotate_y(deg_to_rad(30))
 	
 	# Add the gravity.
 	if not is_on_floor():
@@ -34,15 +39,15 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 	
 	# New Vector3 direction, taking into account the user arrow inputs and the camera rotation
-	var direction = ($Camera_Controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	var direction = (camera_controller.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	
 	# Rotate the character mesh so oriented towards the direction moving in relation to the camera
 	if input_dir != Vector2(0,0):
-		$Armature.rotation_degrees.y = $Camera_Controller.rotation_degrees.y - rad_to_deg(input_dir.angle()) + 90
+		armature.rotation_degrees.y = camera_controller.rotation_degrees.y - rad_to_deg(input_dir.angle()) + 90
 	
 	# Rotate the character to align with the floor
 	if is_on_floor():
-		align_with_floor($RayCast3D.get_collision_normal())
+		align_with_floor(ray_cast_3d.get_collision_normal())
 		global_transform = global_transform.interpolate_with(xform, 0.3)
 	elif not is_on_floor():
 		align_with_floor(Vector3.UP)
@@ -59,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	
 	# Make Camera Controller match the position of player
-	$Camera_Controller.position = lerp($Camera_Controller.position, position, 0.08)
+	camera_controller.position = lerp(camera_controller.position, position, 0.08)
 	
 
 
